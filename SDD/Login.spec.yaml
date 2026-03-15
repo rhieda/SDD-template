@@ -1,0 +1,229 @@
+# specs/features/Login.spec.yaml
+# ─────────────────────────────────────────────────────────────────────
+# SPEC DE FEATURE — descreve o comportamento da cena de Login.
+# Este arquivo é a fonte da verdade para código, testes e documentação.
+# Toda mudança de comportamento começa aqui.
+# ─────────────────────────────────────────────────────────────────────
+
+# ── Cabeçalho ────────────────────────────────────────────────────────
+
+scene: Login
+architecture: CleanSwift
+version: 1.2.0
+status: approved
+author: time-ios
+approved_by: tech-lead
+date: 2026-03-14
+
+description: >
+  Tela de autenticação. Valida credenciais localmente antes de
+  realizar a chamada de rede. Armazena o token no Keychain via
+  DataStore após sucesso e navega para HomeScene.
+
+# ── Use Cases ────────────────────────────────────────────────────────
+#
+# Cada use case = um ciclo VIP completo.
+#   trigger  → evento de UI que dispara o use case
+#   request  → o que a ViewController envia ao Interactor
+#   response → o que o Interactor envia ao Presenter
+#   rules    → regras de negócio (implementadas no Interactor)
+#
+# ─────────────────────────────────────────────────────────────────────
+
+useCases:
+
+  # ── UC01: Validar campo individualmente ──────────────────────────
+  # Disparado quando o usuário termina de digitar em um campo
+  # e move o foco para outro elemento.
+
+  UC01_ValidateField:
+    trigger: "campo perde foco (textFieldDidEndEditing)"
+    request:
+      field: "Field (email | password)"
+      value: "String"
+    response:
+      field: "Field"
+      isValid: "Bool"
+      errorMessage: "String?"   # nil quando válido
+    rules:
+      # Validações de e-mail
+      - VAL001: "email deve conter exatamente um caractere @"
+      - VAL002: "o domínio após o @ deve conter pelo menos um ponto"
+      # Validações de senha
+      - VAL003: "senha deve ter comprimento mínimo de 8 caracteres"
+      - VAL004: "senha deve conter ao menos uma letra maiúscula (A-Z)"
+      - VAL005: "senha deve conter ao menos um caractere especial (!@#$%)"
+
+  # ── UC02: Atualizar estado do botão ──────────────────────────────
+  # Disparado a cada keystroke para habilitar/desabilitar o botão
+  # de forma reativa, sem esperar o campo perder foco.
+
+  UC02_UpdateSubmitState:
+    trigger: "qualquer campo é editado (editingChanged)"
+    request:
+      email: "String"
+      password: "String"
+    response:
+      isEnabled: "Bool"
+    rules:
+      - BIZ001: >
+          botão habilitado somente quando email satisfaz VAL001+VAL002
+          E senha satisfaz VAL003+VAL004+VAL005 simultaneamente
+
+  # ── UC03: Submeter login ─────────────────────────────────────────
+  # Disparado quando o usuário toca no botão Entrar.
+  # Orquestra loading → chamada de rede → resultado.
+
+  UC03_SubmitLogin:
+    trigger: "usuário toca no botão Entrar (touchUpInside)"
+    request:
+      email: "String"
+      password: "String"
+    response:
+      result: "loading | success(token: String) | failure(message: String)"
+    rules:
+      - NET001: >
+          Presenter recebe .loading imediatamente antes da chamada
+          de rede iniciar (garante feedback visual sem delay)
+      - NET002: >
+          em caso de sucesso, token é salvo no DataStore (Keychain);
+          Router navega para HomeScene passando o token
+      - NET003: >
+          em caso de falha de rede ou credenciais inválidas,
+          Presenter recebe .failure com mensagem localizada em pt-BR
+      - NET004: >
+          loading é encerrado tanto em .success quanto em .failure
+          (garantia de que a UI nunca fica presa no estado de loading)
+      - AUTH001: >
+          token deve ser armazenado no Keychain via KeychainService,
+          nunca em UserDefaults ou NSCache
+
+# ── Display Rules ─────────────────────────────────────────────────────
+#
+# Regras de apresentação visual.
+# Implementadas exclusivamente no Presenter ao montar o ViewModel.
+# Nenhuma lógica de negócio aqui — apenas formatação e estados visuais.
+#
+# ─────────────────────────────────────────────────────────────────────
+
+displayRules:
+  - UI001: >
+      campo com erro exibe borda UIColor.systemRed (1.5pt) e label
+      de erro com texto em vermelho abaixo do campo (font: caption1)
+  - UI002: >
+      ao começar a digitar novamente em um campo com erro, a borda
+      volta para UIColor.systemGray4 e o label de erro é ocultado
+  - UI003: >
+      botão Entrar: isEnabled = false e alpha = 0.35 quando desabilitado;
+      alpha = 1.0 e isEnabled = true quando habilitado (animação 0.2s)
+  - UI004: >
+      durante NET001, UIActivityIndicatorView anima sobre o botão;
+      botão fica isEnabled = false para evitar duplo-tap;
+      indicador para em NET004
+
+# ── Navegação ─────────────────────────────────────────────────────────
+
+navigation:
+  onSuccess: HomeScene
+  onCancel: null              # tela de login não tem cancelamento
+  dataPassedForward:
+    - authToken               # Login.DataStore → Home.DataStore
+
+# ── Test Fixtures ─────────────────────────────────────────────────────
+#
+# Dados de entrada para testes.
+# Cada entrada aqui vira um caso de teste automaticamente.
+# Nomear de forma descritiva — o nome vira parte do nome do teste.
+#
+# ─────────────────────────────────────────────────────────────────────
+
+fixtures:
+
+  # Happy path
+  valid:
+    email: "user@example.com"
+    password: "Senha@123"
+    expected: "login habilitado, submit bem-sucedido"
+
+  # Erros de e-mail (VAL001, VAL002)
+  invalid_email_no_at:
+    email: "semArroba"
+    password: "Senha@123"
+    expected: "VAL001 falha — E-mail inválido"
+
+  invalid_email_no_dot:
+    email: "user@nodot"
+    password: "Senha@123"
+    expected: "VAL002 falha — E-mail inválido"
+
+  invalid_email_empty:
+    email: ""
+    password: "Senha@123"
+    expected: "VAL001 falha — campo obrigatório"
+
+  # Erros de senha (VAL003, VAL004, VAL005)
+  weak_password_too_short:
+    email: "user@example.com"
+    password: "Ab@1"
+    expected: "VAL003 falha — Mínimo 8 caracteres"
+
+  weak_password_no_uppercase:
+    email: "user@example.com"
+    password: "senha@123"
+    expected: "VAL004 falha — Precisa de letra maiúscula"
+
+  weak_password_no_special:
+    email: "user@example.com"
+    password: "Senha1234"
+    expected: "VAL005 falha — Precisa de caractere especial"
+
+  weak_password_empty:
+    email: "user@example.com"
+    password: ""
+    expected: "VAL003 falha — campo obrigatório"
+
+  # Estado do botão (BIZ001)
+  submit_disabled_both_invalid:
+    email: "invalido"
+    password: "fraco"
+    expected: "BIZ001 — botão desabilitado"
+
+  submit_disabled_only_email_invalid:
+    email: "invalido"
+    password: "Senha@123"
+    expected: "BIZ001 — botão desabilitado (email inválido)"
+
+  submit_disabled_only_password_invalid:
+    email: "user@example.com"
+    password: "fraco"
+    expected: "BIZ001 — botão desabilitado (senha fraca)"
+
+  submit_enabled_both_valid:
+    email: "user@example.com"
+    password: "Senha@123"
+    expected: "BIZ001 — botão habilitado"
+
+  # Comportamento de rede (NET001–NET004)
+  network_loading:
+    email: "user@example.com"
+    password: "Senha@123"
+    mock_response: null
+    expected: "NET001 — Presenter recebe .loading antes da resposta"
+
+  network_success:
+    email: "user@example.com"
+    password: "Senha@123"
+    mock_response: "token: eyJhbGci...abc123"
+    expected: "NET002 — token salvo, navega para HomeScene"
+
+  network_failure_invalid_credentials:
+    email: "user@example.com"
+    password: "Senha@123"
+    mock_response: "error: 401 invalid_credentials"
+    expected: "NET003 — alerta com 'Credenciais inválidas'"
+
+  network_failure_no_connection:
+    email: "user@example.com"
+    password: "Senha@123"
+    mock_response: "error: network_unavailable"
+    expected: "NET003 — alerta com 'Sem conexão com a internet'"
