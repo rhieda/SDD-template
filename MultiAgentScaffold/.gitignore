@@ -1,0 +1,69 @@
+# Xcode
+#
+# gitignore contributors: remember to keep this file compatible with bash and zsh.
+#
+# Get latest from https://github.com/github/gitignore/blob/main/Global/Xcode.gitignore
+
+### Xcode ###
+# Folders
+build/
+DerivedData/
+version.xcconfig
+.xcconfig
+
+# Files
+.DS_Store
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+
+### Projects ###
+*.xcodeproj
+xcuserdata/
+*.xib
+*.storyboard
+*.plist
+
+# Swift
+.build/
+Packages/
+*.swiftdeps
+*.swiftmodule
+
+# Carthage
+Carthage/Build
+Carthage/Checkouts
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# fastlane
+fastlane/report.xml
+fastlane/test_output
+
+# Danger
+Danger/
+.danger.yml
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+			
+# Extra
+*.app
+*.ipa
+*.zip
+*.log
+*.hmap
+*~
+			
+# Localizations
+*.strings
+*.lproj
+!Base.lproj
+!en.lproj
+!ja.lproj
+!ko.lproj
+!zh-Hans.lproj
+!zh-Hant.lproj
