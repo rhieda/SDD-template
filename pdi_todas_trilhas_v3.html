@@ -1,0 +1,354 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { padding: 1.5rem 0; }
+.trilhas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+.trilha-tab { padding: 10px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); cursor: pointer; transition: all .15s; background: var(--color-background-primary); }
+.trilha-tab:hover { border-color: var(--color-border-secondary); background: var(--color-background-secondary); }
+.trilha-tab.active { border-width: 1.5px; }
+.t-icon { font-size: 18px; margin-bottom: 4px; }
+.t-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.t-tag { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.trilha-t1.active { border-color: #534AB7; background: #EEEDFE; }
+.trilha-t2.active { border-color: #0F6E56; background: #E1F5EE; }
+.trilha-t3.active { border-color: #185FA5; background: #E6F1FB; }
+.trilha-t4.active { border-color: #854F0B; background: #FAEEDA; }
+@media (prefers-color-scheme: dark) {
+  .trilha-t1.active { border-color: #AFA9EC; background: #26215C; }
+  .trilha-t2.active { border-color: #5DCAA5; background: #04342C; }
+  .trilha-t3.active { border-color: #85B7EB; background: #042C53; }
+  .trilha-t4.active { border-color: #EF9F27; background: #412402; }
+}
+.content-panel { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; }
+.panel { display: none; }
+.panel.active { display: block; }
+.panel-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.panel-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; line-height: 1.6; }
+.nota { font-size: 12px; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; margin-bottom: 1rem; line-height: 1.6; }
+.nota.t1 { border-left: 2px solid #AFA9EC; }
+.nota.t2 { border-left: 2px solid #5DCAA5; }
+.nota.t3 { border-left: 2px solid #85B7EB; }
+.nota.t4 { border-left: 2px solid #EF9F27; }
+.meses { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.mes-badge { font-size: 11px; padding: 3px 10px; border-radius: 99px; border: 0.5px solid var(--color-border-secondary); color: var(--color-text-secondary); background: var(--color-background-secondary); }
+.objetivos { list-style: none; }
+.obj-item { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.obj-item:last-child { border-bottom: none; }
+.obj-num { font-size: 11px; font-weight: 500; min-width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: 1px; flex-shrink: 0; }
+.n1 { background: #EEEDFE; color: #3C3489; }
+.n2 { background: #E1F5EE; color: #085041; }
+.n3 { background: #E6F1FB; color: #0C447C; }
+.n4 { background: #FAEEDA; color: #633806; }
+@media (prefers-color-scheme: dark) {
+  .n1 { background: #26215C; color: #CECBF6; }
+  .n2 { background: #04342C; color: #9FE1CB; }
+  .n3 { background: #042C53; color: #B5D4F4; }
+  .n4 { background: #412402; color: #FAC775; }
+}
+.obj-body { flex: 1; }
+.obj-label { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.obj-detail { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; line-height: 1.6; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 0.5px solid; }
+.e1 { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+.e2 { background: #E1F5EE; color: #085041; border-color: #5DCAA5; }
+.e3 { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+.e4 { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+.tag-como { background: var(--color-background-secondary); color: var(--color-text-secondary); border-color: var(--color-border-secondary); }
+@media (prefers-color-scheme: dark) {
+  .e1 { background: #26215C; color: #CECBF6; border-color: #534AB7; }
+  .e2 { background: #04342C; color: #9FE1CB; border-color: #0F6E56; }
+  .e3 { background: #042C53; color: #B5D4F4; border-color: #185FA5; }
+  .e4 { background: #412402; color: #FAC775; border-color: #854F0B; }
+}
+.footer-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+.footer-btn { font-size: 12px; padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.footer-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="wrap">
+  <div class="trilhas">
+    <div class="trilha-tab trilha-t1 active" onclick="sel(1)">
+      <div class="t-icon"><i class="ti ti-layers-subtract" aria-hidden="true" style="color:#534AB7"></i></div>
+      <div class="t-name">Arquitetura iOS</div>
+      <div class="t-tag">Profundidade técnica</div>
+    </div>
+    <div class="trilha-tab trilha-t2" onclick="sel(2)">
+      <div class="t-icon"><i class="ti ti-layout-2" aria-hidden="true" style="color:#0F6E56"></i></div>
+      <div class="t-name">React / Next.js</div>
+      <div class="t-tag">Full-stack</div>
+    </div>
+    <div class="trilha-tab trilha-t3" onclick="sel(3)">
+      <div class="t-icon"><i class="ti ti-users" aria-hidden="true" style="color:#185FA5"></i></div>
+      <div class="t-name">Liderança Técnica</div>
+      <div class="t-tag">Influência no time</div>
+    </div>
+    <div class="trilha-tab trilha-t4" onclick="sel(4)">
+      <div class="t-icon"><i class="ti ti-presentation" aria-hidden="true" style="color:#854F0B"></i></div>
+      <div class="t-name">Comunicação</div>
+      <div class="t-tag">Referência técnica</div>
+    </div>
+  </div>
+
+  <div class="content-panel">
+
+    <!-- T1 -->
+    <div class="panel active" id="p1">
+      <div class="panel-title">Arquitetura iOS & Profundidade Técnica</div>
+      <div class="panel-sub">Consolidar domínio de SwiftUI, Swift Concurrency e Performance de forma autônoma — via projeto pessoal criado do zero, sem dependência de contexto profissional.</div>
+      <div class="nota t1">Todos os entregáveis são independentes de emprego atual. O projeto pessoal serve de fio condutor para todos os objetivos da trilha.</div>
+      <div class="meses">
+        <span class="mes-badge">M1–M2: SwiftUI + projeto pessoal</span>
+        <span class="mes-badge">M3–M4: Concurrency + performance</span>
+        <span class="mes-badge">M5–M6: ADRs e documentação técnica</span>
+      </div>
+      <ul class="objetivos">
+        <li class="obj-item">
+          <span class="obj-num n1">1</span>
+          <div class="obj-body">
+            <div class="obj-label">Criar um projeto pessoal novo do zero em SwiftUI</div>
+            <div class="obj-detail">Escolher um app simples mas completo (ex: tracker de hábitos, leitor de RSS, app de finanças pessoais) e construí-lo inteiramente em SwiftUI. Forçar o aprendizado de NavigationStack, ciclo de vida, bindings e composition de views em um contexto real, não em tutoriais isolados.</div>
+            <div class="tags">
+              <span class="tag e1">Entregável: repositório público com README e screenshots</span>
+              <span class="tag tag-como">projeto pessoal novo</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n1">2</span>
+          <div class="obj-body">
+            <div class="obj-label">Dominar Swift Concurrency no projeto pessoal</div>
+            <div class="obj-detail">Usar async/await, actors e structured concurrency para todos os fluxos assíncronos do app. Evitar DispatchQueue e completion handlers. Documentar no README as decisões de concorrência e o raciocínio por trás delas.</div>
+            <div class="tags">
+              <span class="tag e1">Entregável: codebase sem Dispatch/callbacks + nota técnica no README</span>
+              <span class="tag tag-como">refatoração dentro do projeto pessoal</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n1">3</span>
+          <div class="obj-body">
+            <div class="obj-label">Sessão de profiling com Instruments no projeto pessoal</div>
+            <div class="obj-detail">Usar Time Profiler, Allocations e Hangs Instrument no próprio app. Identificar ao menos um problema real de performance, corrigir e documentar o antes/depois com screenshots. Habilidade rara entre sêniores iOS e muito valorizada em processos seletivos para referência técnica.</div>
+            <div class="tags">
+              <span class="tag e1">Entregável: artigo curto (blog, Notion ou gist) com análise e fix</span>
+              <span class="tag tag-como">Instruments + projeto pessoal</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n1">4</span>
+          <div class="obj-body">
+            <div class="obj-label">Produzir Architecture Decision Records (ADRs) do próprio projeto</div>
+            <div class="obj-detail">Documentar 3 decisões arquiteturais no formato ADR — contexto, alternativas consideradas, decisão e consequências. ADRs autorais demonstram maturidade técnica mesmo fora de um ambiente corporativo e compõem um portfólio técnico sólido.</div>
+            <div class="tags">
+              <span class="tag e1">Entregável: pasta /docs/adr no repositório com 3 ADRs</span>
+              <span class="tag tag-como">documentação do projeto pessoal</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <div class="footer-row">
+        <button class="footer-btn" onclick="sendPrompt('Que tipo de app pessoal seria bom para praticar SwiftUI e Swift Concurrency ao mesmo tempo? ↗')">Ideias de app pessoal ↗</button>
+        <button class="footer-btn" onclick="sendPrompt('Como estruturar um ADR para um projeto iOS pessoal? ↗')">Como fazer ADRs ↗</button>
+        <button class="footer-btn" onclick="sendPrompt('Quais são os principais pontos de atenção ao fazer profiling com Instruments no iOS? ↗')">Instruments: por onde começar ↗</button>
+      </div>
+    </div>
+
+    <!-- T2 -->
+    <div class="panel" id="p2">
+      <div class="panel-title">React & Next.js — Web Full-Stack</div>
+      <div class="panel-sub">Ganhar capacidade de contribuir em projetos full-stack com foco em renderização moderna — SSG, SSR e App Router — sem abandonar o core mobile.</div>
+      <div class="nota t2">Meta realista para 6 meses: não virar especialista, mas ficar contribuível. Seu background com Swift fortemente tipado é um atalho direto para TypeScript.</div>
+      <div class="meses">
+        <span class="mes-badge">M1–M2: Fundamentos React + TypeScript</span>
+        <span class="mes-badge">M3–M4: Next.js SSG, SSR e App Router</span>
+        <span class="mes-badge">M5–M6: Projeto real ou contribuição interna</span>
+      </div>
+      <ul class="objetivos">
+        <li class="obj-item">
+          <span class="obj-num n2">1</span>
+          <div class="obj-body">
+            <div class="obj-label">Base React: componentes, hooks e estado</div>
+            <div class="obj-detail">Construir uma pequena SPA (ex: dashboard de finanças pessoais, tracker de estudos) para fixar useState, useEffect, Context e custom hooks. Os padrões são análogos ao UIKit/SwiftUI — mapear os conceitos acelera o aprendizado.</div>
+            <div class="tags">
+              <span class="tag e2">Entregável: mini-projeto React publicado (Vercel ou GitHub Pages)</span>
+              <span class="tag tag-como">projeto pessoal</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n2">2</span>
+          <div class="obj-body">
+            <div class="obj-label">Next.js: SSG, SSR, ISR e App Router</div>
+            <div class="obj-detail">Entender as estratégias de renderização — Static Site Generation (SSG) para páginas pré-geradas no build, Server-Side Rendering (SSR) para dados dinâmicos em tempo real, e Incremental Static Regeneration (ISR) para o meio-termo. Compreender quando cada estratégia faz sentido e como o App Router organiza Server vs Client Components em torno dessas escolhas.</div>
+            <div class="tags">
+              <span class="tag e2">Entregável: projeto com ao menos duas estratégias de renderização distintas implementadas e documentadas</span>
+              <span class="tag tag-como">evolução do projeto React</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n2">3</span>
+          <div class="obj-body">
+            <div class="obj-label">TypeScript no contexto web</div>
+            <div class="obj-detail">Aprofundar em tipos utilitários, generics e boas práticas TS para React. A experiência com Swift fortemente tipado ajuda diretamente — mapear os conceitos análogos (protocolos → interfaces, enums → union types, optionals → nullish coalescing).</div>
+            <div class="tags">
+              <span class="tag e2">Entregável: codebase React/Next totalmente tipada com TS strict</span>
+              <span class="tag tag-como">refatoração do projeto existente</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n2">4</span>
+          <div class="obj-body">
+            <div class="obj-label">Contribuição em projeto web no contexto profissional</div>
+            <div class="obj-detail">Identificar oportunidade de contribuir com front-end web no Itaú — ferramenta interna, portal, design system web. Mesmo uma contribuição pequena gera visibilidade e valida a trilha junto à liderança.</div>
+            <div class="tags">
+              <span class="tag e2">Entregável: PR mergeado em projeto web profissional</span>
+              <span class="tag tag-como">iniciativa interna no Itaú</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <div class="footer-row">
+        <button class="footer-btn" onclick="sendPrompt('Qual a diferença prática entre SSG, SSR e ISR no Next.js e quando usar cada um? ↗')">SSG vs SSR vs ISR ↗</button>
+        <button class="footer-btn" onclick="sendPrompt('Como desenvolvedores iOS costumam aprender React mais rápido? ↗')">Caminho iOS → React ↗</button>
+      </div>
+    </div>
+
+    <!-- T3 -->
+    <div class="panel" id="p3">
+      <div class="panel-title">Liderança Técnica & Influência no Time</div>
+      <div class="panel-sub">Desenvolver comportamentos de referência técnica no time — o reconhecimento segue o comportamento consistente, não o contrário.</div>
+      <div class="nota t3">Os objetivos desta trilha se aplicam ao contexto profissional atual, mas também podem ser praticados em comunidades open source ou grupos de estudo.</div>
+      <div class="meses">
+        <span class="mes-badge">M1–M2: Mentoria e code review</span>
+        <span class="mes-badge">M3–M4: Ownership de iniciativa técnica</span>
+        <span class="mes-badge">M5–M6: Referência reconhecida no squad</span>
+      </div>
+      <ul class="objetivos">
+        <li class="obj-item">
+          <span class="obj-num n3">1</span>
+          <div class="obj-body">
+            <div class="obj-label">Elevar a qualidade dos code reviews</div>
+            <div class="obj-detail">Passar de revisor que aponta erros para revisor que ensina. Comentários com contexto ("por que" além do "o quê"), sugestões construtivas e reconhecimento de boas decisões. Definir para si mesmo um padrão de review e mantê-lo consistente.</div>
+            <div class="tags">
+              <span class="tag e3">Entregável: feedback positivo de pelo menos 2 colegas sobre reviews</span>
+              <span class="tag tag-como">prática contínua no dia a dia</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n3">2</span>
+          <div class="obj-body">
+            <div class="obj-label">Mentoriar um desenvolvedor júnior ou pleno</div>
+            <div class="obj-detail">Estabelecer 1:1 quinzenal informal com alguém do squad ou comunidade. Não exige estrutura formal — consistência e intenção já diferenciam. Desenvolve liderança, escuta ativa e comunicação técnica simultaneamente.</div>
+            <div class="tags">
+              <span class="tag e3">Entregável: 6 encontros realizados com evolução mapeada</span>
+              <span class="tag tag-como">squad ou comunidade iOS</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n3">3</span>
+          <div class="obj-body">
+            <div class="obj-label">Liderar uma iniciativa técnica do início ao fim</div>
+            <div class="obj-detail">Propor, desenhar e conduzir uma melhoria técnica real — refatoração, padronização, nova ferramenta ou processo. Incluir levantamento, proposta escrita, implementação e retrospectiva com impacto documentado.</div>
+            <div class="tags">
+              <span class="tag e3">Entregável: iniciativa documentada entregue com impacto mensurável</span>
+              <span class="tag tag-como">squad ou projeto open source</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n3">4</span>
+          <div class="obj-body">
+            <div class="obj-label">Fazer ao menos uma apresentação técnica para um grupo</div>
+            <div class="obj-detail">Tech talk interna, apresentação em meetup iOS ou gravação de vídeo/post técnico — qualquer formato que coloque o conhecimento em público. Visibilidade e prática de comunicação técnica num ambiente real, não só em exercícios privados.</div>
+            <div class="tags">
+              <span class="tag e3">Entregável: tech talk realizada ou conteúdo publicado</span>
+              <span class="tag tag-como">squad, meetup ou comunidade online</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <div class="footer-row">
+        <button class="footer-btn" onclick="sendPrompt('Como estruturar um tech talk de 20 minutos sobre um tema de iOS? ↗')">Estruturar tech talk ↗</button>
+        <button class="footer-btn" onclick="sendPrompt('Como dar feedback de code review de forma construtiva e eficaz? ↗')">Code review eficaz ↗</button>
+      </div>
+    </div>
+
+    <!-- T4 -->
+    <div class="panel" id="p4">
+      <div class="panel-title">Comunicação de Decisões Técnicas</div>
+      <div class="panel-sub">Desenvolver a capacidade de articular raciocínio técnico com clareza — para pares, líderes e stakeholders não-técnicos — consolidando a imagem de referência técnica.</div>
+      <div class="nota t4">O foco aqui não é liderança de pessoas, mas sim a capacidade de influenciar decisões técnicas por meio da qualidade da comunicação e da argumentação.</div>
+      <div class="meses">
+        <span class="mes-badge">M1–M2: Frameworks de comunicação</span>
+        <span class="mes-badge">M3–M4: Prática em contextos reais</span>
+        <span class="mes-badge">M5–M6: Escrita técnica pública</span>
+      </div>
+      <ul class="objetivos">
+        <li class="obj-item">
+          <span class="obj-num n4">1</span>
+          <div class="obj-body">
+            <div class="obj-label">Aprender a comunicar tradeoffs em linguagem acessível</div>
+            <div class="obj-detail">Para cada decisão técnica relevante, praticar o template: "Se fizermos X, ganhamos Y, mas abrimos mão de Z. Recomendo X porque...". O objetivo não é simplificar demais, mas tornar o raciocínio técnico legível para quem não compartilha o mesmo contexto — pares de outras áreas, PMs ou gestores.</div>
+            <div class="tags">
+              <span class="tag e4">Entregável: 3 decisões documentadas de forma acessível</span>
+              <span class="tag tag-como">escrita contínua, qualquer contexto</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n4">2</span>
+          <div class="obj-body">
+            <div class="obj-label">Participar ativamente de refinamentos e plannings com voz técnica</div>
+            <div class="obj-detail">Praticar em tempo real: levantar riscos técnicos com clareza, estimar com contexto e perguntar o "por quê" do negócio antes de estimar. Postura de quem pensa junto na solução, não apenas executa o que foi definido — marca de uma referência técnica reconhecida.</div>
+            <div class="tags">
+              <span class="tag e4">Entregável: feedback de PM ou líder sobre qualidade das contribuições</span>
+              <span class="tag tag-como">cerimônias ágeis do squad</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n4">3</span>
+          <div class="obj-body">
+            <div class="obj-label">Produzir um documento técnico acessível (one-pager)</div>
+            <div class="obj-detail">Escrever uma proposta técnica de 1 página para um público misto — técnico e não-técnico. Praticar clareza, síntese e argumentação. Pode ser baseado em uma decisão do projeto pessoal ou em uma iniciativa profissional — o que importa é o exercício de tornar o raciocínio legível.</div>
+            <div class="tags">
+              <span class="tag e4">Entregável: one-pager revisado por alguém fora da área técnica</span>
+              <span class="tag tag-como">documentação de iniciativa real ou pessoal</span>
+            </div>
+          </div>
+        </li>
+        <li class="obj-item">
+          <span class="obj-num n4">4</span>
+          <div class="obj-body">
+            <div class="obj-label">Publicar conteúdo técnico acessível ao público</div>
+            <div class="obj-detail">Escrever ao menos um artigo, post ou thread técnica sobre um tema que domina — arquitetura iOS, Swift Concurrency, decisões de projeto. O ato de escrever para um público externo é o exercício mais eficaz de clareza técnica, além de construir reputação como referência na área.</div>
+            <div class="tags">
+              <span class="tag e4">Entregável: conteúdo publicado (blog, Medium, LinkedIn, dev.to)</span>
+              <span class="tag tag-como">publicação pública</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <div class="footer-row">
+        <button class="footer-btn" onclick="sendPrompt('Me explique o Pyramid Principle aplicado à escrita técnica ↗')">Pyramid Principle ↗</button>
+        <button class="footer-btn" onclick="sendPrompt('Como escrever um artigo técnico sobre iOS que seja acessível para não-desenvolvedores? ↗')">Escrever artigo técnico ↗</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function sel(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('p'+i).classList.toggle('active', i===n);
+    document.querySelectorAll('.trilha-tab')[i-1].classList.toggle('active', i===n);
+  });
+}
+</script>
